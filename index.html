@@ -132,16 +132,30 @@ addEventListener('keydown',e=>{const i=pf.getCurrentPageIndex()+(e.key==='ArrowR
   if(i!==pf.getCurrentPageIndex())try{pf.flip(i)}catch(_){}});
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{pf.update();sync(pf.getCurrentPageIndex());}catch(e){}},220);});
 wake();
-// 预加载全部页面图，避免翻到后面是空白
+// 逐页加载＋失败重试（最多3次），失败页给出可见提示
 (function(){
   const imgs=[...document.querySelectorAll('#book img')];
-  const total=imgs.length; let done=0;
+  const total=imgs.length; let done=0, fail=0;
   const box=$('#load');
-  function tick(){ done++; if(box){ box.textContent='LOADING '+done+' / '+total;
-    if(done>=total){ box.textContent=''; box.style.display='none'; } } }
+  function tick(){ done++; if(box){ box.textContent='LOADING '+done+' / '+total+(fail?('  FAIL '+fail):'');
+    if(done>=total){ box.textContent = fail? ('有 '+fail+' 页没加载出来，点画面重试') : '';
+      if(!fail){ box.style.display='none'; } } } }
+  function retry(im,n){
+    if(n>3) { fail++; tick(); return; }
+    const src=im.getAttribute('src').split('?')[0];
+    im.src=src+'?r='+n+'-'+Date.now();
+    im.onerror=()=>setTimeout(()=>retry(im,n+1),600*n);
+  }
   imgs.forEach(im=>{
-    if(im.complete && im.naturalWidth) { tick(); }
-    else { im.addEventListener('load',tick,{once:true}); im.addEventListener('error',tick,{once:true}); }
+    if(im.complete && im.naturalWidth){ tick(); return; }
+    im.onerror=()=>retry(im,1);
+    im.onload=()=>{ tick(); };
   });
+  // 点画面可整体重试失败页
+  document.addEventListener('click',()=>{
+    if(!fail) return;
+    fail=0; done=0;
+    imgs.forEach(im=>{ if(!im.naturalWidth){ im.src=im.getAttribute('src').split('?')[0]; } });
+  },{passive:true});
 })();
 </script></body></html>
