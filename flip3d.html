@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111110">
+<title>DIEBU · 迭部 —— 山水人文影像志</title>
+<style>
+@font-face{font-family:'Cormorant';src:url(fonts/cormorant300.woff2) format('woff2');font-weight:300;font-display:swap}
+@font-face{font-family:'Cinzel';src:url(fonts/cinzel400.woff2) format('woff2');font-weight:400;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;color:#e8e4da;
+ background:radial-gradient(ellipse at 50% 26%,#1c1a15 0%,#100f0b 46%,#060605 100%);
+ font-family:"Songti SC","Noto Serif CJK SC",serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+ padding:52px 10px 58px;perspective:2400px}
+#book{width:100%;height:100%;max-width:1240px}
+.pg{background:#faf8f3;overflow:hidden}
+.pg img{width:100%;height:100%;display:block;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.pg.hard{background:#eae5d9}.pg.blank{background:#f2eee4}
+#bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;gap:14px;
+ padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;transition:opacity .55s;
+ background:linear-gradient(180deg,rgba(0,0,0,.66),rgba(0,0,0,0))}
+#bar .brand{display:flex;align-items:baseline;gap:9px}
+#bar .brand b{font-family:'Cormorant',serif;font-weight:300;font-size:17px;letter-spacing:.42em;color:#f2eee4}
+#bar .brand i{font-style:normal;font-size:11px;letter-spacing:.34em;color:#8d8778}
+#bar .sp{flex:1}
+.btn{font-family:'Cinzel',serif;text-transform:uppercase;letter-spacing:.22em;font-size:9.5px;
+ border:1px solid rgba(233,230,221,.34);border-radius:2px;padding:6px 11px;color:#f0ece2;background:rgba(255,255,255,.04)}
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:14px;
+ padding:10px 18px calc(env(safe-area-inset-bottom) + 12px);transition:opacity .55s;
+ background:linear-gradient(0deg,rgba(0,0,0,.66),rgba(0,0,0,0))}
+#pg{font-family:'Cormorant',serif;font-size:16px;letter-spacing:.28em;color:#fbf7ee;min-width:96px}
+#total{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.26em;color:#a49d8c}
+#prog{flex:1;height:1px;background:rgba(255,255,255,.16);position:relative;overflow:hidden}
+#prog i{position:absolute;left:0;top:0;height:100%;width:0;background:#9e2b25;transition:width .3s}
+#sec{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.3em;color:#b0a894}
+body.quiet #bar,body.quiet #foot{opacity:0;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:60;background:#0a0a08;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;transition:opacity .8s;padding:9vh 22px 11vh}
+#intro .top{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.4em;color:#6d675b;margin-bottom:26px}
+#intro h1{font-family:'Cormorant',serif;font-weight:300;font-size:clamp(54px,15vw,92px);
+ letter-spacing:.2em;margin:0;color:#f6f2e8;line-height:.96}
+#intro .zh{font-size:15px;letter-spacing:.62em;color:#cdc6b6;margin-top:12px}
+#intro .rule{width:34px;height:1px;background:#9e2b25;margin:16px 0 14px}
+#intro .en{font-family:'Cinzel',serif;font-size:9.5px;letter-spacing:.34em;color:#7f7969;
+ margin-top:20px;text-align:center;line-height:2.4;max-width:80vw}
+#intro .meta{font-family:'Cinzel',serif;font-size:9.5px;letter-spacing:.18em;color:#6e685b;
+ margin-top:24px;text-align:center;line-height:2.1}
+#open{margin-top:34px;font-family:'Cinzel',serif;font-size:10.5px;letter-spacing:.42em;text-transform:uppercase;
+ border:1px solid rgba(233,230,221,.5);padding:14px 42px;color:#fbf8f1;background:rgba(255,255,255,.03)}
+#intro .credit{margin-top:20px;text-align:center;font-size:8.5px;letter-spacing:.08em;color:#4b463e}
+#toc{position:fixed;inset:0;z-index:50;background:rgba(8,8,7,.975);backdrop-filter:blur(8px);
+ transform:translateY(100%);transition:transform .5s cubic-bezier(.3,.8,.2,1);overflow:auto;
+ padding:calc(env(safe-area-inset-top) + 30px) 26px 30px}
+#toc.on{transform:translateY(0)}
+#toc h2{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.42em;color:#8d8778;font-weight:400;
+ margin:0 0 26px;text-transform:uppercase}
+.item{padding:15px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.item .hd{display:flex;align-items:baseline;gap:12px}
+.item .no{font-family:'Cormorant',serif;font-size:19px;letter-spacing:.1em;color:#9e2b25;min-width:30px}
+.item b{font-weight:400;font-size:21px;letter-spacing:.16em}
+.item .en{font-family:'Cinzel',serif;font-size:8.5px;letter-spacing:.22em;color:#7a7466;margin-left:2px}
+.item p{margin:12px 0 2px;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.item p i{font-style:normal;display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;
+ font-size:12.5px;color:#9c9484;border-bottom:1px dotted rgba(255,255,255,.07)}
+.item p i em{font-family:'Cormorant',serif;font-style:normal;color:#7b7466;margin-left:7px;font-size:13px}
+#close{position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:22px;z-index:55;
+ font-family:'Cinzel',serif;font-size:9px;letter-spacing:.26em;color:#8d8778}
+#hint{position:fixed;left:0;right:0;bottom:56px;text-align:center;font-family:'Cinzel',serif;
+ font-size:8.5px;letter-spacing:.34em;color:#8b8474;z-index:19;transition:opacity .7s}
+</style></head><body>
+<div id="wrap"><div id="book">
+<div class="pg hard"><img src="pages/000.jpg" alt=""></div><div class="pg blank"></div><div class="pg"><img src="pages/001.jpg" alt=""></div><div class="pg"><img src="pages/002.jpg" alt=""></div><div class="pg"><img src="pages/003.jpg" alt=""></div><div class="pg"><img src="pages/004.jpg" alt=""></div><div class="pg"><img src="pages/005.jpg" alt=""></div><div class="pg"><img src="pages/006.jpg" alt=""></div><div class="pg"><img src="pages/007.jpg" alt=""></div><div class="pg"><img src="pages/008.jpg" alt=""></div><div class="pg"><img src="pages/009.jpg" alt=""></div><div class="pg"><img src="pages/010.jpg" alt=""></div><div class="pg"><img src="pages/011.jpg" alt=""></div><div class="pg"><img src="pages/012.jpg" alt=""></div><div class="pg"><img src="pages/013.jpg" alt=""></div><div class="pg"><img src="pages/014.jpg" alt=""></div><div class="pg"><img src="pages/015.jpg" alt=""></div><div class="pg"><img src="pages/016.jpg" alt=""></div><div class="pg"><img src="pages/017.jpg" alt=""></div><div class="pg"><img src="pages/018.jpg" alt=""></div><div class="pg"><img src="pages/019.jpg" alt=""></div><div class="pg"><img src="pages/020.jpg" alt=""></div><div class="pg"><img src="pages/021.jpg" alt=""></div><div class="pg"><img src="pages/022.jpg" alt=""></div><div class="pg"><img src="pages/023.jpg" alt=""></div><div class="pg"><img src="pages/024.jpg" alt=""></div><div class="pg"><img src="pages/025.jpg" alt=""></div><div class="pg"><img src="pages/026.jpg" alt=""></div><div class="pg"><img src="pages/027.jpg" alt=""></div><div class="pg"><img src="pages/028.jpg" alt=""></div><div class="pg"><img src="pages/029.jpg" alt=""></div><div class="pg"><img src="pages/030.jpg" alt=""></div><div class="pg"><img src="pages/031.jpg" alt=""></div><div class="pg"><img src="pages/032.jpg" alt=""></div><div class="pg"><img src="pages/033.jpg" alt=""></div><div class="pg"><img src="pages/034.jpg" alt=""></div><div class="pg"><img src="pages/035.jpg" alt=""></div><div class="pg"><img src="pages/036.jpg" alt=""></div><div class="pg"><img src="pages/037.jpg" alt=""></div><div class="pg"><img src="pages/038.jpg" alt=""></div><div class="pg"><img src="pages/039.jpg" alt=""></div><div class="pg"><img src="pages/040.jpg" alt=""></div><div class="pg"><img src="pages/041.jpg" alt=""></div><div class="pg"><img src="pages/042.jpg" alt=""></div><div class="pg"><img src="pages/043.jpg" alt=""></div><div class="pg"><img src="pages/044.jpg" alt=""></div><div class="pg"><img src="pages/045.jpg" alt=""></div><div class="pg"><img src="pages/046.jpg" alt=""></div><div class="pg"><img src="pages/047.jpg" alt=""></div><div class="pg"><img src="pages/048.jpg" alt=""></div><div class="pg"><img src="pages/049.jpg" alt=""></div><div class="pg"><img src="pages/050.jpg" alt=""></div><div class="pg"><img src="pages/051.jpg" alt=""></div><div class="pg"><img src="pages/052.jpg" alt=""></div><div class="pg"><img src="pages/053.jpg" alt=""></div><div class="pg"><img src="pages/054.jpg" alt=""></div><div class="pg"><img src="pages/055.jpg" alt=""></div><div class="pg"><img src="pages/056.jpg" alt=""></div><div class="pg"><img src="pages/057.jpg" alt=""></div><div class="pg"><img src="pages/058.jpg" alt=""></div><div class="pg"><img src="pages/059.jpg" alt=""></div><div class="pg"><img src="pages/060.jpg" alt=""></div><div class="pg"><img src="pages/061.jpg" alt=""></div><div class="pg"><img src="pages/062.jpg" alt=""></div><div class="pg"><img src="pages/063.jpg" alt=""></div><div class="pg"><img src="pages/064.jpg" alt=""></div><div class="pg"><img src="pages/065.jpg" alt=""></div><div class="pg"><img src="pages/066.jpg" alt=""></div><div class="pg"><img src="pages/067.jpg" alt=""></div><div class="pg"><img src="pages/068.jpg" alt=""></div><div class="pg"><img src="pages/069.jpg" alt=""></div><div class="pg"><img src="pages/070.jpg" alt=""></div><div class="pg"><img src="pages/071.jpg" alt=""></div><div class="pg"><img src="pages/072.jpg" alt=""></div><div class="pg"><img src="pages/073.jpg" alt=""></div><div class="pg"><img src="pages/074.jpg" alt=""></div><div class="pg"><img src="pages/075.jpg" alt=""></div><div class="pg"><img src="pages/076.jpg" alt=""></div><div class="pg"><img src="pages/077.jpg" alt=""></div><div class="pg"><img src="pages/078.jpg" alt=""></div><div class="pg"><img src="pages/079.jpg" alt=""></div><div class="pg"><img src="pages/080.jpg" alt=""></div><div class="pg"><img src="pages/081.jpg" alt=""></div><div class="pg"><img src="pages/082.jpg" alt=""></div><div class="pg"><img src="pages/083.jpg" alt=""></div><div class="pg"><img src="pages/084.jpg" alt=""></div><div class="pg"><img src="pages/085.jpg" alt=""></div><div class="pg"><img src="pages/086.jpg" alt=""></div><div class="pg"><img src="pages/087.jpg" alt=""></div><div class="pg"><img src="pages/088.jpg" alt=""></div><div class="pg"><img src="pages/089.jpg" alt=""></div><div class="pg"><img src="pages/090.jpg" alt=""></div><div class="pg"><img src="pages/091.jpg" alt=""></div><div class="pg"><img src="pages/092.jpg" alt=""></div><div class="pg"><img src="pages/093.jpg" alt=""></div><div class="pg"><img src="pages/094.jpg" alt=""></div><div class="pg"><img src="pages/095.jpg" alt=""></div><div class="pg hard"><img src="pages/096.jpg" alt=""></div>
+</div></div>
+<div id="bar"><div class="brand"><b>DIEBU</b><i>迭部</i></div><div class="sp"></div>
+ <button class="btn" id="bToc">Contents</button><button class="btn" id="bSnd">Sound</button></div>
+<div id="foot"><div id="pg">Cover</div><div id="total">96 PP</div>
+ <div id="prog"><i></i></div><div id="sec"></div></div>
+<div id="hint">Drag the corner · Swipe · Rotate for spreads</div>
+<div id="load" style="position:fixed;left:0;right:0;bottom:78px;text-align:center;
+ font-family:'Cinzel',serif;font-size:9px;letter-spacing:.28em;color:#8b8474;z-index:21">LOADING 0 / 97</div>
+<div id="intro"><div class="top">GANNAN · GANSU · CHINA</div>
+ <h1>DIEBU</h1><div class="zh">迭　部</div><div class="rule"></div>
+ <div class="en">A PHOTOGRAPHIC PORTRAIT<br>OF THE EASTERN TIBETAN PLATEAU</div>
+ <div class="meta">VOL. 01　·　DEC 2026　·　96 PP<br>EDITOR: OFFICE OF THE PARTY SCHOOL, DIEBU COUNTY</div>
+ <button id="open">Open</button>
+ <div class="credit">配乐：萨蒂《裸体歌舞》第一首　演奏 Robin Alciatore（公有领域）</div></div>
+<div id="toc"><div id="close">Close</div><h2>Contents · 目录</h2><div id="tocList"></div></div>
+<audio id="bgm" loop preload="none" src="bgm.mp3"></audio>
+<script src="page-flip.browser.js"></script>
+<script>
+const TOC=[["I", "LANDSCAPE", "山水", 7, [["措美峰", 7], ["扎尕那", 10], ["登迭山", 18], ["骨麻湖", 22]]], ["II", "LONG MARCH", "红色", 38, [["茨日那", 38], ["腊子口", 39], ["俄界", 42]]], ["III", "INDUSTRY", "产业", 58, [["四个4A与白云", 62], ["游客集散·步道", 64]]], ["IV", "ACCESS", "区位", 72, [["江迭公路", 72], ["铁尺梁·达拉梁", 78], ["九条进县道", 81]]], ["V", "SERVICE", "服务", 82, [["生态经济产业园区", 82], ["扎尕那帐篷酒店", 84]]], ["—", "APPENDIX", "附录", 86, [["点位索引", 86], ["图录", 88], ["数据出处", 92], ["江迭公路图", 93], ["编后", 94]]]];
+const $=s=>document.querySelector(s);
+const pf=new St.PageFlip($('#book'),{
+  width:600,height:600,size:'stretch',minWidth:280,maxWidth:620,minHeight:280,maxHeight:620,
+  drawShadow:true,maxShadowOpacity:.55,flippingTime:900,usePortrait:true,startPage:0,showCover:true,
+  mobileScrollSupport:false,swipeDistance:24,showPageCorners:true});
+pf.loadFromHTML(document.querySelectorAll('.pg'));
+const FACE=i=>i>=2?i-1:0;
+const SEC=[1,38,58,72,82,86,97], SECEN=['','LANDSCAPE','LONG MARCH','INDUSTRY','ACCESS','SERVICE','APPENDIX'];
+const pad=n=>(n<10?'0':'')+n;
+function secOf(i){const f=FACE(i);let k=0;for(let j=0;j<SEC.length;j++) if(f>=SEC[j])k=j;return k;}
+function label(i){const land=pf.getOrientation()==='landscape';
+  if(land){const a=FACE(i),b=FACE(i+1);
+    if(a&&b)return pad(a)+' — '+pad(b); if(b)return '— '+pad(b); return a?pad(a)+' —':'Cover';}
+  const f=FACE(i); return f?pad(f):(i===0?'Cover':'—');}
+function sync(i){$('#pg').textContent=label(i);$('#prog i').style.width=(i/(pf.getPageCount()-1)*100)+'%';
+  $('#sec').textContent=SECEN[secOf(i)]||'';}
+pf.on('flip',e=>{sync(e.data);wake();});
+pf.on('init',e=>sync(e.data.page));
+pf.on('changeOrientation',()=>sync(pf.getCurrentPageIndex()));
+$('#bToc').onclick=()=>$('#toc').classList.add('on');
+$('#close').onclick=()=>$('#toc').classList.remove('on');
+const L=$('#tocList');
+TOC.forEach(t=>{const d=document.createElement('div');d.className='item';
+  d.innerHTML='<div class="hd"><span class="no">'+t[0]+'</span><b>'+t[2]+'</b><span class="en">'+t[1]+
+    '</span></div><p>'+t[4].map(s=>'<i data-p="'+s[1]+'">'+s[0]+'<em>'+pad(s[1])+'</em></i>').join('')+'</p>';
+  d.onclick=ev=>{const p=ev.target.closest('i');$('#toc').classList.remove('on');
+    try{pf.flip((p?+p.dataset.p:t[3])+1)}catch(e){}};
+  L.appendChild(d);});
+const au=$('#bgm'); au.volume=.5;
+$('#bSnd').onclick=()=>{if(au.paused){au.play().catch(()=>{});$('#bSnd').textContent='Mute';}
+  else{au.pause();$('#bSnd').textContent='Sound';}};
+$('#open').onclick=()=>{const it=$('#intro');it.style.opacity=0;setTimeout(()=>it.remove(),820);
+  au.play().then(()=>{$('#bSnd').textContent='Mute';}).catch(()=>{});
+  setTimeout(()=>{const h=$('#hint');if(h){h.style.opacity=0;setTimeout(()=>h.remove(),900);}},5200);};
+let idle;function wake(){document.body.classList.remove('quiet');clearTimeout(idle);
+  idle=setTimeout(()=>document.body.classList.add('quiet'),4600);}
+['touchstart','mousedown','keydown'].forEach(e=>addEventListener(e,wake,{passive:true}));
+addEventListener('keydown',e=>{const i=pf.getCurrentPageIndex()+(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0);
+  if(i!==pf.getCurrentPageIndex())try{pf.flip(i)}catch(_){}});
+let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{pf.update();sync(pf.getCurrentPageIndex());}catch(e){}},220);});
+wake();
+// 逐页加载＋失败重试（最多3次），失败页给出可见提示
+(function(){
+  const imgs=[...document.querySelectorAll('#book img')];
+  const total=imgs.length; let done=0, fail=0;
+  const box=$('#load');
+  function tick(){ done++; if(box){ box.textContent='LOADING '+done+' / '+total+(fail?('  FAIL '+fail):'');
+    if(done>=total){ box.textContent = fail? ('有 '+fail+' 页没加载出来，点画面重试') : '';
+      if(!fail){ box.style.display='none'; } } } }
+  function retry(im,n){
+    if(n>3) { fail++; tick(); return; }
+    const src=im.getAttribute('src').split('?')[0];
+    im.src=src+'?r='+n+'-'+Date.now();
+    im.onerror=()=>setTimeout(()=>retry(im,n+1),600*n);
+  }
+  imgs.forEach(im=>{
+    if(im.complete && im.naturalWidth){ tick(); return; }
+    im.onerror=()=>retry(im,1);
+    im.onload=()=>{ tick(); };
+  });
+  // 点画面可整体重试失败页
+  document.addEventListener('click',()=>{
+    if(!fail) return;
+    fail=0; done=0;
+    imgs.forEach(im=>{ if(!im.naturalWidth){ im.src=im.getAttribute('src').split('?')[0]; } });
+  },{passive:true});
+})();
+</script></body></html>

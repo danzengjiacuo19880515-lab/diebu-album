@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f0f0d">
+<title>DIEBU · 迭部 —— 山水人文影像志</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="迭部 · 山水人文影像志">
+<meta property="og:description" content="中共迭部县委党校办公室编印 · 96面影像画册 · 山水／红色／产业／区位／服务">
+<meta property="og:image" content="https://danzengjiacuo19880515-lab.github.io/diebu-album/share.jpg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0d0d0b;color:#e8e4da;
+ font-family:"Songti SC","Noto Serif CJK SC",serif}
+#top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:10px;
+ padding:calc(env(safe-area-inset-top) + 9px) 14px 9px;background:rgba(10,10,8,.9);
+ border-bottom:1px solid rgba(255,255,255,.08)}
+#top b{font-family:Georgia,serif;font-weight:400;letter-spacing:.4em;font-size:14px}
+#top i{font-style:normal;font-size:11px;letter-spacing:.28em;color:#8d8778}
+#top .sp{flex:1}
+#top a{color:#cfc9bb;text-decoration:none;font-size:11px;letter-spacing:.16em;
+ border:1px solid rgba(255,255,255,.22);padding:5px 9px;border-radius:2px}
+#nav{position:fixed;top:calc(env(safe-area-inset-top) + 42px);left:0;right:0;z-index:19;
+ display:flex;gap:16px;overflow-x:auto;padding:7px 14px;background:rgba(10,10,8,.86);
+ border-bottom:1px solid rgba(255,255,255,.06)}
+#nav a{flex:0 0 auto;color:#a49d8c;font-size:11.5px;letter-spacing:.1em;text-decoration:none}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+ padding:calc(env(safe-area-inset-top) + 86px) 0 calc(env(safe-area-inset-bottom) + 42px)}
+.sheet{display:flex;gap:0;background:#faf8f3;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+.sheet img{display:block;object-fit:contain;background:#faf8f3}
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:12px;
+ padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);background:rgba(10,10,8,.9);
+ border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#cfc9bb}
+#foot .pg{font-family:Georgia,serif;letter-spacing:.2em;min-width:92px}
+#bar{flex:1;height:2px;background:rgba(255,255,255,.14)}
+#bar i{display:block;height:100%;width:0;background:#9e2b25;transition:none}
+#foot .sec{font-size:10.5px;letter-spacing:.22em;color:#9d978a}
+#loading{position:fixed;left:0;right:0;bottom:64px;text-align:center;font-size:10.5px;
+ letter-spacing:.2em;color:#8b8474;z-index:18}
+</style></head><body>
+<div id="top"><b>DIEBU</b><i>迭部</i><div class="sp"></div>
+ <a href="index.html">竖滑版</a><a href="flip3d.html">翻页版</a></div>
+<div id="nav"><a data-goto="0">封面</a><a data-goto="7">I 山水</a><a data-goto="38">II 红色</a><a data-goto="58">III 产业</a><a data-goto="72">IV 区位</a><a data-goto="84">V 服务</a><a data-goto="86">附录</a></div>
+<div id="stage"><div class="sheet" id="sheet"></div></div>
+<div id="foot"><div class="pg" id="pg">封面</div><div id="bar"><i></i></div><div class="sec" id="sec"></div></div>
+<div id="loading"></div>
+<script>
+const FILES=["000.jpg","001.jpg","002.jpg","003.jpg","004.jpg","005.jpg","006.jpg","007.jpg","008.jpg","009.jpg","010.jpg","011.jpg","012.jpg","013.jpg","014.jpg","015.jpg","016.jpg","017.jpg","018.jpg","019.jpg","020.jpg","021.jpg","022.jpg","023.jpg","024.jpg","025.jpg","026.jpg","027.jpg","028.jpg","029.jpg","030.jpg","031.jpg","032.jpg","033.jpg","034.jpg","035.jpg","036.jpg","037.jpg","038.jpg","039.jpg","040.jpg","041.jpg","042.jpg","043.jpg","044.jpg","045.jpg","046.jpg","047.jpg","048.jpg","049.jpg","050.jpg","051.jpg","052.jpg","053.jpg","054.jpg","055.jpg","056.jpg","057.jpg","058.jpg","059.jpg","060.jpg","061.jpg","062.jpg","063.jpg","064.jpg","065.jpg","066.jpg","067.jpg","068.jpg","069.jpg","070.jpg","071.jpg","072.jpg","073.jpg","074.jpg","075.jpg","076.jpg","077.jpg","078.jpg","079.jpg","080.jpg","081.jpg","082.jpg","083.jpg","084.jpg","085.jpg","086.jpg","087.jpg","088.jpg","089.jpg","090.jpg","091.jpg","092.jpg","093.jpg","094.jpg","095.jpg","096.jpg"], N=FILES.length;
+const SEC=[["封面",0],["I 山水",7],["II 红色",38],["III 产业",58],["IV 区位",72],["V 服务",84],["附录",86]];
+const $=s=>document.querySelector(s);
+let idx=0, loaded={};
+const land=()=>window.innerWidth>window.innerHeight*1.05;
+const face=i=>i>=2?i-1:0;                       // 索引→书页号
+const pairOf=i=>{                                // 横屏对开：封面单张、面1单张、其后(2,3)(4,5)
+  if(i<=1) return [i];
+  const a=i%2===0?i:i-1; return [a, Math.min(a+1,N-1)];
+};
+function sizeFor(n){                             // n=张数
+  const vw=window.innerWidth, vh=window.innerHeight;
+  const h=vh-(86+42+ (land()?0:0));
+  const maxH=h-14;
+  if(n===2){ const w=Math.min((vw-10)/2, maxH); return {w:w, h:w}; }
+  const s=Math.min(vw-8, maxH);
+  return {w:s,h:s};
+}
+function imgEl(f,size){
+  const im=document.createElement('img');
+  im.style.width=size.w+'px'; im.style.height=size.h+'px';
+  im.src='pages/'+f; im.onerror=function(){ retry(this,1); };
+  return im;
+}
+function retry(im,n){
+  if(n>3) return;
+  im.src='pages/'+im.dataset.f+'?r='+n+'-'+Date.now();
+  im.onerror=()=>setTimeout(()=>retry(im,n+1),500*n);
+}
+function render(){
+  const pages=land()? pairOf(idx): [idx];
+  const size=sizeFor(pages.length);
+  const sheet=$('#sheet'); sheet.innerHTML='';
+  pages.forEach(i=>{
+    const f=FILES[i]||FILES[0];
+    const im=imgEl(f,size); im.dataset.f=f; sheet.appendChild(im);
+  });
+  const a=pages.map(i=>face(i)).filter(x=>x>0);
+  $('#pg').textContent = pages.length===2 && a.length===2 ? (pad(a[0])+' — '+pad(a[1]))
+      : (a.length? pad(a[0]) : (idx===0?'封面':'—'));
+  $('#bar i').style.width=(idx/(N-1)*100)+'%';
+  const f=face(idx); let k=0; SEC.forEach((s,j)=>{ if(f>=s[1]) k=j; });
+  $('#sec').textContent=SEC[k][0];
+  // 预热前后两张
+  [idx+1,idx+2,idx-1].forEach(i=>{ if(i>=0&&i<N&&!loaded[i]){ const p=new Image(); p.onload=()=>loaded[i]=1; p.src='pages/'+FILES[i]; } });
+}
+const pad=n=>(n<10?'0':'')+n;
+function go(n){
+  n=Math.max(0,Math.min(N-1,n));
+  if(land() && n>1) n = (n%2===0)? n : n-1;      // 横屏对齐到对开左侧
+  if(n===idx) return;
+  idx=n; render();
+}
+let sx=0, sy=0, st=0;
+addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now();},{passive:true});
+addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy, dt=Date.now()-st;
+  const step = land()?2:1;
+  if(dt<700 && Math.abs(dx)>44 && Math.abs(dx)>Math.abs(dy)*1.2) go(idx+(dx<0?step:-step));
+  else if(dt<300 && Math.abs(dx)<14 && Math.abs(dy)<14){
+    const x=e.changedTouches[0].clientX;
+    if(x>window.innerWidth*0.6) go(idx+step); else if(x<window.innerWidth*0.4) go(idx-step);
+  }
+},{passive:true});
+addEventListener('keydown',e=>{const step=land()?2:1;
+  if(e.key==='ArrowRight')go(idx+step); if(e.key==='ArrowLeft')go(idx-step);});
+document.querySelectorAll('#nav a').forEach(a=>{
+  a.onclick=()=>{ const p=+a.dataset.goto; go(p); };
+});
+let rt; addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{ if(land()) idx=(idx%2===0)?idx:idx-1; render(); },150);});
+render();
+</script></body></html>
